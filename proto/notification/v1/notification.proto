@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package notification.v1;
+
+option go_package = "github.com/tahmasbi-dev/hookchi-contracts/gen/go/notification/v1;notification";
+
+service NotificationService {
+  rpc Create(CreateRequest) returns (CreateResponse);
+  rpc Get(GetRequest) returns (GetResponse);
+}
+
+message CreateRequest {
+  string tenant_id       = 1;   // UUID injected by the API layer from auth
+  string channel         = 2;   // "email" | "sms"
+  string template_name   = 3;
+  string recipient       = 4;
+  map<string, string> variables = 5;
+  string idempotency_key = 6;
+}
+
+message CreateResponse {
+  string id       = 1;
+  string status   = 2;
+  bool   replayed = 3;          // true when an existing row was returned
+}
+
+message GetRequest {
+  string id        = 1;
+  string tenant_id = 2;         // scoping: callers can only read their own rows
+}
+
+message GetResponse {
+  string id              = 1;
+  string tenant_id       = 2;
+  string channel         = 3;
+  string template_name   = 4;
+  string recipient       = 5;
+  string status          = 6;
+  string provider        = 7;
+  string provider_msg_id = 8;
+  string error           = 9;
+  int32  attempts        = 10;
+  string created_at      = 11;  // RFC3339
+  string updated_at      = 12;
+}
