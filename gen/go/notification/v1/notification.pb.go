@@ -7,10 +7,11 @@
 package notificationv1
 
 import (
-	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
-	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
 	sync "sync"
+
+	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
 const (
@@ -459,17 +460,17 @@ func file_notification_v1_notification_proto_rawDescGZIP() []byte {
 
 var file_notification_v1_notification_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_notification_v1_notification_proto_goTypes = []interface{}{
-	(*CreateRequest)(nil),  // 0: notification.v1.CreateRequest
-	(*CreateResponse)(nil), // 1: notification.v1.CreateResponse
+	(*CreateRequest)(nil),  // 0: notification.v1.CreateRequestuest
+	(*CreateResponse)(nil), // 1: notification.v1.CreateResponseonse
 	(*GetRequest)(nil),     // 2: notification.v1.GetRequest
 	(*GetResponse)(nil),    // 3: notification.v1.GetResponse
-	nil,                    // 4: notification.v1.CreateRequest.VariablesEntry
+	nil,                    // 4: notification.v1.CreateRequestuest.VariablesEntry
 }
 var file_notification_v1_notification_proto_depIdxs = []int32{
-	4, // 0: notification.v1.CreateRequest.variables:type_name -> notification.v1.CreateRequest.VariablesEntry
-	0, // 1: notification.v1.NotificationService.Create:input_type -> notification.v1.CreateRequest
+	4, // 0: notification.v1.CreateRequestuest.variables:type_name -> notification.v1.CreateRequestuest.VariablesEntry
+	0, // 1: notification.v1.NotificationService.Create:input_type -> notification.v1.CreateRequestuest
 	2, // 2: notification.v1.NotificationService.Get:input_type -> notification.v1.GetRequest
-	1, // 3: notification.v1.NotificationService.Create:output_type -> notification.v1.CreateResponse
+	1, // 3: notification.v1.NotificationService.Create:output_type -> notification.v1.CreateResponseonse
 	3, // 4: notification.v1.NotificationService.Get:output_type -> notification.v1.GetResponse
 	3, // [3:5] is the sub-list for method output_type
 	1, // [1:3] is the sub-list for method input_type
