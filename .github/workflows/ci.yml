@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+      - uses: bufbuild/buf-setup-action@v1
+        with:
+          version: "1.75.0"
+      - name: Install protoc plugins
+        run: |
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+          go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Lint protos
+        run: buf lint
+      - name: Regenerate
+        run: buf generate
+      - name: Fail on drift
+        run: |
+          untracked="$(git ls-files --others --exclude-standard -- gen proto)"
+          if ! git diff --quiet HEAD -- gen proto || [ -n "$untracked" ]; then
+            echo "generated code is stale: run 'buf generate' and commit the result"
+            git diff --stat HEAD -- gen proto
+            [ -z "$untracked" ] || echo "$untracked"
+            exit 1
+          fi
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+      - name: Build
+        run: go build ./...
+      - name: Vet
+        run: go vet ./...
