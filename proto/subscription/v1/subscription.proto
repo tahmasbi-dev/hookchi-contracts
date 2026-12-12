@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package subscription.v1;
+
+option go_package = "github.com/tahmasbi-dev/hookchi-contracts/gen/go/subscription/v1;subscriptionv1";
+
+// SubscriptionService is the service-to-service surface of the Subscription
+// Service. The Subscription Service owns plan assignment, billing state and
+// limits. Tenant Service calls StartTrial during signup. Ingest Service and
+// other hot-path consumers use GetInternalStatus when their Redis cache misses.
+//
+// The public and internal HTTP APIs (GET /v1/subscriptions/me,
+// GET /v1/subscriptions/{tenant_id}/internal, internal PATCH) belong to the
+// Subscription Service itself. This contract only covers the calls that other
+// Hookchi Go services make.
+service SubscriptionService {
+  // StartTrial creates the trialing subscription for a new tenant. It is
+  // idempotent on tenant_id: a replay returns the existing subscription.
+  rpc StartTrial(StartTrialRequest) returns (StartTrialResponse);
+  // GetInternalStatus returns the small cached status view. It is a read-only
+  // path for hot-path consumers and must stay fast.
+  rpc GetInternalStatus(GetInternalStatusRequest) returns (GetInternalStatusResponse);
+}
+
+// SubscriptionStatus is the subscription state machine. Transitions are
+// validated by the Subscription Service, never by callers.
+enum SubscriptionStatus {
+  SUBSCRIPTION_STATUS_UNSPECIFIED = 0;
+  SUBSCRIPTION_STATUS_TRIALING = 1;
+  SUBSCRIPTION_STATUS_ACTIVE = 2;
+  SUBSCRIPTION_STATUS_PAST_DUE = 3;
+  SUBSCRIPTION_STATUS_CANCELED = 4;
+}
+
+message StartTrialRequest {
+  string tenant_id = 1;       // UUID
+  string idempotency_key = 2; // stable key; the Tenant Service uses the tenant id
+}
+
+message StartTrialResponse {
+  string subscription_id = 1;
+  SubscriptionStatus status = 2;
+  bool replayed = 3;          // true when an existing subscription was returned
+  string trial_ends_at = 4;   // RFC3339
+}
+
+message GetInternalStatusRequest {
+  string tenant_id = 1; // UUID
+}
+
+message GetInternalStatusResponse {
+  bool active = 1;                  // true for trialing and active
+  string plan_id = 2;
+  map<string, int64> limits = 3;    // plan limits, for example {"endpoints": 10}
+  int64 expires_unix = 4;           // unix seconds; 0 means no expiry
+  SubscriptionStatus status = 5;
+}
+
+// Error semantics:
+//
+//   INVALID_ARGUMENT   tenant_id is missing or not a UUID.
+//   NOT_FOUND          StartTrial: not returned, the call creates.
+//                      GetInternalStatus: the tenant has no subscription.
+//   UNAUTHENTICATED    the service credential is missing, invalid or expired.
+//   FAILED_PRECONDITION StartTrial: the tenant is not eligible for a trial.
+//   UNAVAILABLE        the Subscription Service is unreachable.
+//   INTERNAL           unexpected server failure.
