@@ -19,8 +19,17 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	SubscriptionService_StartTrial_FullMethodName        = "/subscription.v1.SubscriptionService/StartTrial"
-	SubscriptionService_GetInternalStatus_FullMethodName = "/subscription.v1.SubscriptionService/GetInternalStatus"
+	SubscriptionService_StartTrial_FullMethodName               = "/subscription.v1.SubscriptionService/StartTrial"
+	SubscriptionService_GetInternalStatus_FullMethodName        = "/subscription.v1.SubscriptionService/GetInternalStatus"
+	SubscriptionService_GetPlans_FullMethodName                 = "/subscription.v1.SubscriptionService/GetPlans"
+	SubscriptionService_GetPlan_FullMethodName                  = "/subscription.v1.SubscriptionService/GetPlan"
+	SubscriptionService_CreatePlan_FullMethodName               = "/subscription.v1.SubscriptionService/CreatePlan"
+	SubscriptionService_UpdatePlan_FullMethodName               = "/subscription.v1.SubscriptionService/UpdatePlan"
+	SubscriptionService_DeactivatePlan_FullMethodName           = "/subscription.v1.SubscriptionService/DeactivatePlan"
+	SubscriptionService_GetSubscription_FullMethodName          = "/subscription.v1.SubscriptionService/GetSubscription"
+	SubscriptionService_ChangePlan_FullMethodName               = "/subscription.v1.SubscriptionService/ChangePlan"
+	SubscriptionService_CancelSubscription_FullMethodName       = "/subscription.v1.SubscriptionService/CancelSubscription"
+	SubscriptionService_UpdateSubscriptionStatus_FullMethodName = "/subscription.v1.SubscriptionService/UpdateSubscriptionStatus"
 )
 
 // SubscriptionServiceClient is the client API for SubscriptionService service.
@@ -29,13 +38,12 @@ const (
 //
 // SubscriptionService is the service-to-service surface of the Subscription
 // Service. The Subscription Service owns plan assignment, billing state and
-// limits. Tenant Service calls StartTrial during signup. Ingest Service and
-// other hot-path consumers use GetInternalStatus when their Redis cache misses.
+// limits. The public HTTP facade calls the same gRPC core, so the RPCs below
+// cover both facade traffic and calls from other services.
 //
-// The public and internal HTTP APIs (GET /v1/subscriptions/me,
-// GET /v1/subscriptions/{tenant_id}/internal, internal PATCH) belong to the
-// Subscription Service itself. This contract only covers the calls that other
-// Hookchi Go services make.
+// Tenant Service calls StartTrial during signup. Ingest Service and other
+// hot-path consumers use GetInternalStatus or the internal HTTP endpoint when
+// their Redis cache misses.
 type SubscriptionServiceClient interface {
 	// StartTrial creates the trialing subscription for a new tenant. It is
 	// idempotent on tenant_id: a replay returns the existing subscription.
@@ -43,6 +51,28 @@ type SubscriptionServiceClient interface {
 	// GetInternalStatus returns the small cached status view. It is a read-only
 	// path for hot-path consumers and must stay fast.
 	GetInternalStatus(ctx context.Context, in *GetInternalStatusRequest, opts ...grpc.CallOption) (*GetInternalStatusResponse, error)
+	// GetPlans returns the plan catalog. The public facade asks for active plans
+	// only; the admin facade may include inactive plans.
+	GetPlans(ctx context.Context, in *GetPlansRequest, opts ...grpc.CallOption) (*GetPlansResponse, error)
+	// GetPlan returns one plan by id.
+	GetPlan(ctx context.Context, in *GetPlanRequest, opts ...grpc.CallOption) (*GetPlanResponse, error)
+	// CreatePlan adds a catalog plan. System-admin only (enforced by the facade).
+	CreatePlan(ctx context.Context, in *CreatePlanRequest, opts ...grpc.CallOption) (*CreatePlanResponse, error)
+	// UpdatePlan replaces the mutable fields of a plan. System-admin only.
+	UpdatePlan(ctx context.Context, in *UpdatePlanRequest, opts ...grpc.CallOption) (*UpdatePlanResponse, error)
+	// DeactivatePlan soft-deletes a plan. System-admin only.
+	DeactivatePlan(ctx context.Context, in *DeactivatePlanRequest, opts ...grpc.CallOption) (*DeactivatePlanResponse, error)
+	// GetSubscription returns the full subscription view of one tenant. The
+	// facade authorizes the tenant member before it calls this RPC.
+	GetSubscription(ctx context.Context, in *GetSubscriptionRequest, opts ...grpc.CallOption) (*GetSubscriptionResponse, error)
+	// ChangePlan assigns a new plan to a tenant subscription. Requires the
+	// subscription.manage permission for user callers.
+	ChangePlan(ctx context.Context, in *ChangePlanRequest, opts ...grpc.CallOption) (*ChangePlanResponse, error)
+	// CancelSubscription sets cancel_at_period_end. Requires subscription.manage.
+	CancelSubscription(ctx context.Context, in *CancelSubscriptionRequest, opts ...grpc.CallOption) (*CancelSubscriptionResponse, error)
+	// UpdateSubscriptionStatus applies a payment-driven state transition. The
+	// Payment Service reaches it through the internal HTTP endpoint.
+	UpdateSubscriptionStatus(ctx context.Context, in *UpdateSubscriptionStatusRequest, opts ...grpc.CallOption) (*UpdateSubscriptionStatusResponse, error)
 }
 
 type subscriptionServiceClient struct {
@@ -73,19 +103,108 @@ func (c *subscriptionServiceClient) GetInternalStatus(ctx context.Context, in *G
 	return out, nil
 }
 
+func (c *subscriptionServiceClient) GetPlans(ctx context.Context, in *GetPlansRequest, opts ...grpc.CallOption) (*GetPlansResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPlansResponse)
+	err := c.cc.Invoke(ctx, SubscriptionService_GetPlans_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *subscriptionServiceClient) GetPlan(ctx context.Context, in *GetPlanRequest, opts ...grpc.CallOption) (*GetPlanResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPlanResponse)
+	err := c.cc.Invoke(ctx, SubscriptionService_GetPlan_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *subscriptionServiceClient) CreatePlan(ctx context.Context, in *CreatePlanRequest, opts ...grpc.CallOption) (*CreatePlanResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreatePlanResponse)
+	err := c.cc.Invoke(ctx, SubscriptionService_CreatePlan_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *subscriptionServiceClient) UpdatePlan(ctx context.Context, in *UpdatePlanRequest, opts ...grpc.CallOption) (*UpdatePlanResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdatePlanResponse)
+	err := c.cc.Invoke(ctx, SubscriptionService_UpdatePlan_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *subscriptionServiceClient) DeactivatePlan(ctx context.Context, in *DeactivatePlanRequest, opts ...grpc.CallOption) (*DeactivatePlanResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeactivatePlanResponse)
+	err := c.cc.Invoke(ctx, SubscriptionService_DeactivatePlan_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *subscriptionServiceClient) GetSubscription(ctx context.Context, in *GetSubscriptionRequest, opts ...grpc.CallOption) (*GetSubscriptionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetSubscriptionResponse)
+	err := c.cc.Invoke(ctx, SubscriptionService_GetSubscription_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *subscriptionServiceClient) ChangePlan(ctx context.Context, in *ChangePlanRequest, opts ...grpc.CallOption) (*ChangePlanResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ChangePlanResponse)
+	err := c.cc.Invoke(ctx, SubscriptionService_ChangePlan_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *subscriptionServiceClient) CancelSubscription(ctx context.Context, in *CancelSubscriptionRequest, opts ...grpc.CallOption) (*CancelSubscriptionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CancelSubscriptionResponse)
+	err := c.cc.Invoke(ctx, SubscriptionService_CancelSubscription_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *subscriptionServiceClient) UpdateSubscriptionStatus(ctx context.Context, in *UpdateSubscriptionStatusRequest, opts ...grpc.CallOption) (*UpdateSubscriptionStatusResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateSubscriptionStatusResponse)
+	err := c.cc.Invoke(ctx, SubscriptionService_UpdateSubscriptionStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SubscriptionServiceServer is the server API for SubscriptionService service.
 // All implementations must embed UnimplementedSubscriptionServiceServer
 // for forward compatibility.
 //
 // SubscriptionService is the service-to-service surface of the Subscription
 // Service. The Subscription Service owns plan assignment, billing state and
-// limits. Tenant Service calls StartTrial during signup. Ingest Service and
-// other hot-path consumers use GetInternalStatus when their Redis cache misses.
+// limits. The public HTTP facade calls the same gRPC core, so the RPCs below
+// cover both facade traffic and calls from other services.
 //
-// The public and internal HTTP APIs (GET /v1/subscriptions/me,
-// GET /v1/subscriptions/{tenant_id}/internal, internal PATCH) belong to the
-// Subscription Service itself. This contract only covers the calls that other
-// Hookchi Go services make.
+// Tenant Service calls StartTrial during signup. Ingest Service and other
+// hot-path consumers use GetInternalStatus or the internal HTTP endpoint when
+// their Redis cache misses.
 type SubscriptionServiceServer interface {
 	// StartTrial creates the trialing subscription for a new tenant. It is
 	// idempotent on tenant_id: a replay returns the existing subscription.
@@ -93,6 +212,28 @@ type SubscriptionServiceServer interface {
 	// GetInternalStatus returns the small cached status view. It is a read-only
 	// path for hot-path consumers and must stay fast.
 	GetInternalStatus(context.Context, *GetInternalStatusRequest) (*GetInternalStatusResponse, error)
+	// GetPlans returns the plan catalog. The public facade asks for active plans
+	// only; the admin facade may include inactive plans.
+	GetPlans(context.Context, *GetPlansRequest) (*GetPlansResponse, error)
+	// GetPlan returns one plan by id.
+	GetPlan(context.Context, *GetPlanRequest) (*GetPlanResponse, error)
+	// CreatePlan adds a catalog plan. System-admin only (enforced by the facade).
+	CreatePlan(context.Context, *CreatePlanRequest) (*CreatePlanResponse, error)
+	// UpdatePlan replaces the mutable fields of a plan. System-admin only.
+	UpdatePlan(context.Context, *UpdatePlanRequest) (*UpdatePlanResponse, error)
+	// DeactivatePlan soft-deletes a plan. System-admin only.
+	DeactivatePlan(context.Context, *DeactivatePlanRequest) (*DeactivatePlanResponse, error)
+	// GetSubscription returns the full subscription view of one tenant. The
+	// facade authorizes the tenant member before it calls this RPC.
+	GetSubscription(context.Context, *GetSubscriptionRequest) (*GetSubscriptionResponse, error)
+	// ChangePlan assigns a new plan to a tenant subscription. Requires the
+	// subscription.manage permission for user callers.
+	ChangePlan(context.Context, *ChangePlanRequest) (*ChangePlanResponse, error)
+	// CancelSubscription sets cancel_at_period_end. Requires subscription.manage.
+	CancelSubscription(context.Context, *CancelSubscriptionRequest) (*CancelSubscriptionResponse, error)
+	// UpdateSubscriptionStatus applies a payment-driven state transition. The
+	// Payment Service reaches it through the internal HTTP endpoint.
+	UpdateSubscriptionStatus(context.Context, *UpdateSubscriptionStatusRequest) (*UpdateSubscriptionStatusResponse, error)
 	mustEmbedUnimplementedSubscriptionServiceServer()
 }
 
@@ -108,6 +249,33 @@ func (UnimplementedSubscriptionServiceServer) StartTrial(context.Context, *Start
 }
 func (UnimplementedSubscriptionServiceServer) GetInternalStatus(context.Context, *GetInternalStatusRequest) (*GetInternalStatusResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetInternalStatus not implemented")
+}
+func (UnimplementedSubscriptionServiceServer) GetPlans(context.Context, *GetPlansRequest) (*GetPlansResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPlans not implemented")
+}
+func (UnimplementedSubscriptionServiceServer) GetPlan(context.Context, *GetPlanRequest) (*GetPlanResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPlan not implemented")
+}
+func (UnimplementedSubscriptionServiceServer) CreatePlan(context.Context, *CreatePlanRequest) (*CreatePlanResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreatePlan not implemented")
+}
+func (UnimplementedSubscriptionServiceServer) UpdatePlan(context.Context, *UpdatePlanRequest) (*UpdatePlanResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdatePlan not implemented")
+}
+func (UnimplementedSubscriptionServiceServer) DeactivatePlan(context.Context, *DeactivatePlanRequest) (*DeactivatePlanResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeactivatePlan not implemented")
+}
+func (UnimplementedSubscriptionServiceServer) GetSubscription(context.Context, *GetSubscriptionRequest) (*GetSubscriptionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSubscription not implemented")
+}
+func (UnimplementedSubscriptionServiceServer) ChangePlan(context.Context, *ChangePlanRequest) (*ChangePlanResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ChangePlan not implemented")
+}
+func (UnimplementedSubscriptionServiceServer) CancelSubscription(context.Context, *CancelSubscriptionRequest) (*CancelSubscriptionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelSubscription not implemented")
+}
+func (UnimplementedSubscriptionServiceServer) UpdateSubscriptionStatus(context.Context, *UpdateSubscriptionStatusRequest) (*UpdateSubscriptionStatusResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateSubscriptionStatus not implemented")
 }
 func (UnimplementedSubscriptionServiceServer) mustEmbedUnimplementedSubscriptionServiceServer() {}
 func (UnimplementedSubscriptionServiceServer) testEmbeddedByValue()                             {}
@@ -166,6 +334,168 @@ func _SubscriptionService_GetInternalStatus_Handler(srv interface{}, ctx context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SubscriptionService_GetPlans_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPlansRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SubscriptionServiceServer).GetPlans(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SubscriptionService_GetPlans_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SubscriptionServiceServer).GetPlans(ctx, req.(*GetPlansRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SubscriptionService_GetPlan_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPlanRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SubscriptionServiceServer).GetPlan(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SubscriptionService_GetPlan_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SubscriptionServiceServer).GetPlan(ctx, req.(*GetPlanRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SubscriptionService_CreatePlan_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreatePlanRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SubscriptionServiceServer).CreatePlan(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SubscriptionService_CreatePlan_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SubscriptionServiceServer).CreatePlan(ctx, req.(*CreatePlanRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SubscriptionService_UpdatePlan_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdatePlanRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SubscriptionServiceServer).UpdatePlan(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SubscriptionService_UpdatePlan_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SubscriptionServiceServer).UpdatePlan(ctx, req.(*UpdatePlanRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SubscriptionService_DeactivatePlan_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeactivatePlanRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SubscriptionServiceServer).DeactivatePlan(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SubscriptionService_DeactivatePlan_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SubscriptionServiceServer).DeactivatePlan(ctx, req.(*DeactivatePlanRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SubscriptionService_GetSubscription_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSubscriptionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SubscriptionServiceServer).GetSubscription(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SubscriptionService_GetSubscription_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SubscriptionServiceServer).GetSubscription(ctx, req.(*GetSubscriptionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SubscriptionService_ChangePlan_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ChangePlanRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SubscriptionServiceServer).ChangePlan(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SubscriptionService_ChangePlan_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SubscriptionServiceServer).ChangePlan(ctx, req.(*ChangePlanRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SubscriptionService_CancelSubscription_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelSubscriptionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SubscriptionServiceServer).CancelSubscription(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SubscriptionService_CancelSubscription_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SubscriptionServiceServer).CancelSubscription(ctx, req.(*CancelSubscriptionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SubscriptionService_UpdateSubscriptionStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateSubscriptionStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SubscriptionServiceServer).UpdateSubscriptionStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SubscriptionService_UpdateSubscriptionStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SubscriptionServiceServer).UpdateSubscriptionStatus(ctx, req.(*UpdateSubscriptionStatusRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SubscriptionService_ServiceDesc is the grpc.ServiceDesc for SubscriptionService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -180,6 +510,42 @@ var SubscriptionService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetInternalStatus",
 			Handler:    _SubscriptionService_GetInternalStatus_Handler,
+		},
+		{
+			MethodName: "GetPlans",
+			Handler:    _SubscriptionService_GetPlans_Handler,
+		},
+		{
+			MethodName: "GetPlan",
+			Handler:    _SubscriptionService_GetPlan_Handler,
+		},
+		{
+			MethodName: "CreatePlan",
+			Handler:    _SubscriptionService_CreatePlan_Handler,
+		},
+		{
+			MethodName: "UpdatePlan",
+			Handler:    _SubscriptionService_UpdatePlan_Handler,
+		},
+		{
+			MethodName: "DeactivatePlan",
+			Handler:    _SubscriptionService_DeactivatePlan_Handler,
+		},
+		{
+			MethodName: "GetSubscription",
+			Handler:    _SubscriptionService_GetSubscription_Handler,
+		},
+		{
+			MethodName: "ChangePlan",
+			Handler:    _SubscriptionService_ChangePlan_Handler,
+		},
+		{
+			MethodName: "CancelSubscription",
+			Handler:    _SubscriptionService_CancelSubscription_Handler,
+		},
+		{
+			MethodName: "UpdateSubscriptionStatus",
+			Handler:    _SubscriptionService_UpdateSubscriptionStatus_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

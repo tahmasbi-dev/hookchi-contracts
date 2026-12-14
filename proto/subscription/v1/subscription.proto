@@ -6,13 +6,12 @@ option go_package = "github.com/tahmasbi-dev/hookchi-contracts/gen/go/subscripti
 
 // SubscriptionService is the service-to-service surface of the Subscription
 // Service. The Subscription Service owns plan assignment, billing state and
-// limits. Tenant Service calls StartTrial during signup. Ingest Service and
-// other hot-path consumers use GetInternalStatus when their Redis cache misses.
+// limits. The public HTTP facade calls the same gRPC core, so the RPCs below
+// cover both facade traffic and calls from other services.
 //
-// The public and internal HTTP APIs (GET /v1/subscriptions/me,
-// GET /v1/subscriptions/{tenant_id}/internal, internal PATCH) belong to the
-// Subscription Service itself. This contract only covers the calls that other
-// Hookchi Go services make.
+// Tenant Service calls StartTrial during signup. Ingest Service and other
+// hot-path consumers use GetInternalStatus or the internal HTTP endpoint when
+// their Redis cache misses.
 service SubscriptionService {
   // StartTrial creates the trialing subscription for a new tenant. It is
   // idempotent on tenant_id: a replay returns the existing subscription.
@@ -20,6 +19,30 @@ service SubscriptionService {
   // GetInternalStatus returns the small cached status view. It is a read-only
   // path for hot-path consumers and must stay fast.
   rpc GetInternalStatus(GetInternalStatusRequest) returns (GetInternalStatusResponse);
+
+  // GetPlans returns the plan catalog. The public facade asks for active plans
+  // only; the admin facade may include inactive plans.
+  rpc GetPlans(GetPlansRequest) returns (GetPlansResponse);
+  // GetPlan returns one plan by id.
+  rpc GetPlan(GetPlanRequest) returns (GetPlanResponse);
+  // CreatePlan adds a catalog plan. System-admin only (enforced by the facade).
+  rpc CreatePlan(CreatePlanRequest) returns (CreatePlanResponse);
+  // UpdatePlan replaces the mutable fields of a plan. System-admin only.
+  rpc UpdatePlan(UpdatePlanRequest) returns (UpdatePlanResponse);
+  // DeactivatePlan soft-deletes a plan. System-admin only.
+  rpc DeactivatePlan(DeactivatePlanRequest) returns (DeactivatePlanResponse);
+
+  // GetSubscription returns the full subscription view of one tenant. The
+  // facade authorizes the tenant member before it calls this RPC.
+  rpc GetSubscription(GetSubscriptionRequest) returns (GetSubscriptionResponse);
+  // ChangePlan assigns a new plan to a tenant subscription. Requires the
+  // subscription.manage permission for user callers.
+  rpc ChangePlan(ChangePlanRequest) returns (ChangePlanResponse);
+  // CancelSubscription sets cancel_at_period_end. Requires subscription.manage.
+  rpc CancelSubscription(CancelSubscriptionRequest) returns (CancelSubscriptionResponse);
+  // UpdateSubscriptionStatus applies a payment-driven state transition. The
+  // Payment Service reaches it through the internal HTTP endpoint.
+  rpc UpdateSubscriptionStatus(UpdateSubscriptionStatusRequest) returns (UpdateSubscriptionStatusResponse);
 }
 
 // SubscriptionStatus is the subscription state machine. Transitions are
@@ -30,6 +53,44 @@ enum SubscriptionStatus {
   SUBSCRIPTION_STATUS_ACTIVE = 2;
   SUBSCRIPTION_STATUS_PAST_DUE = 3;
   SUBSCRIPTION_STATUS_CANCELED = 4;
+}
+
+// PlanLimits mirrors the JSONB limits object of the plans table.
+message PlanLimits {
+  int64 max_endpoints = 1;
+  int64 monthly_events = 2;
+  int64 max_retry_window_hours = 3;
+  int64 audit_retention_days = 4;
+  bool replay_enabled = 5;
+  bool sms_alerting = 6;
+}
+
+// Plan is one catalog plan. features_json is the opaque JSONB object of the
+// plans table, so the catalog can grow without a contract change.
+message Plan {
+  string id = 1;                  // UUID
+  string name = 2;
+  int64 price_toman = 3;          // integer Toman, never a float
+  string billing_period = 4;      // monthly | yearly
+  PlanLimits limits = 5;
+  string features_json = 6;       // JSON object
+  bool active = 7;
+  string created_at = 8;          // RFC3339
+  string updated_at = 9;          // RFC3339
+}
+
+// Subscription is one tenant's billing state.
+message Subscription {
+  string id = 1;                    // UUID
+  string tenant_id = 2;             // UUID
+  string plan_id = 3;               // UUID
+  SubscriptionStatus status = 4;
+  string current_period_start = 5;  // RFC3339
+  string current_period_end = 6;    // RFC3339
+  bool cancel_at_period_end = 7;
+  string trial_ends_at = 8;         // RFC3339; empty when not trialing
+  string created_at = 9;            // RFC3339
+  string updated_at = 10;           // RFC3339
 }
 
 message StartTrialRequest {
@@ -51,17 +112,112 @@ message GetInternalStatusRequest {
 message GetInternalStatusResponse {
   bool active = 1;                  // true for trialing and active
   string plan_id = 2;
-  map<string, int64> limits = 3;    // plan limits, for example {"endpoints": 10}
+  map<string, int64> limits = 3;    // numeric limits; booleans are 1/0
   int64 expires_unix = 4;           // unix seconds; 0 means no expiry
   SubscriptionStatus status = 5;
 }
 
+message GetPlansRequest {
+  bool include_inactive = 1;
+}
+
+message GetPlansResponse {
+  repeated Plan plans = 1;
+}
+
+message GetPlanRequest {
+  string id = 1; // UUID
+}
+
+message GetPlanResponse {
+  Plan plan = 1;
+}
+
+message CreatePlanRequest {
+  string name = 1;
+  int64 price_toman = 2;
+  string billing_period = 3;
+  PlanLimits limits = 4;
+  string features_json = 5;
+}
+
+message CreatePlanResponse {
+  Plan plan = 1;
+}
+
+message UpdatePlanRequest {
+  string id = 1;          // UUID
+  string name = 2;
+  int64 price_toman = 3;
+  string billing_period = 4;
+  PlanLimits limits = 5;
+  string features_json = 6;
+  bool active = 7;
+}
+
+message UpdatePlanResponse {
+  Plan plan = 1;
+}
+
+message DeactivatePlanRequest {
+  string id = 1; // UUID
+}
+
+message DeactivatePlanResponse {
+  Plan plan = 1;
+}
+
+message GetSubscriptionRequest {
+  string tenant_id = 1; // UUID
+}
+
+message GetSubscriptionResponse {
+  Subscription subscription = 1;
+  Plan plan = 2;
+}
+
+message ChangePlanRequest {
+  string tenant_id = 1; // UUID
+  string plan_id = 2;   // UUID
+}
+
+message ChangePlanResponse {
+  Subscription subscription = 1;
+  Plan plan = 2;
+}
+
+message CancelSubscriptionRequest {
+  string tenant_id = 1; // UUID
+}
+
+message CancelSubscriptionResponse {
+  Subscription subscription = 1;
+  Plan plan = 2;
+}
+
+message UpdateSubscriptionStatusRequest {
+  string subscription_id = 1; // UUID
+  SubscriptionStatus status = 2;
+  string reason = 3;          // payment reference, for audit
+}
+
+message UpdateSubscriptionStatusResponse {
+  Subscription subscription = 1;
+  Plan plan = 2;
+}
+
 // Error semantics:
 //
-//   INVALID_ARGUMENT   tenant_id is missing or not a UUID.
-//   NOT_FOUND          StartTrial: not returned, the call creates.
+//   INVALID_ARGUMENT   a required field is missing, not a UUID, or a status
+//                      value is not defined.
+//   NOT_FOUND          the plan, subscription or tenant has no subscription.
+//                      StartTrial: not returned, the call creates.
 //                      GetInternalStatus: the tenant has no subscription.
 //   UNAUTHENTICATED    the service credential is missing, invalid or expired.
+//   PERMISSION_DENIED  the caller may not perform the operation.
 //   FAILED_PRECONDITION StartTrial: the tenant is not eligible for a trial.
-//   UNAVAILABLE        the Subscription Service is unreachable.
+//                      UpdateSubscriptionStatus: the state transition is not
+//                      allowed by the state machine.
+//   ALREADY_EXISTS     CreatePlan: the plan name is taken.
+//   UNAVAILABLE        the Subscription Service or a dependency is unreachable.
 //   INTERNAL           unexpected server failure.

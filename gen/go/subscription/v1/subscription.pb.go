@@ -78,6 +78,318 @@ func (SubscriptionStatus) EnumDescriptor() ([]byte, []int) {
 	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{0}
 }
 
+// PlanLimits mirrors the JSONB limits object of the plans table.
+type PlanLimits struct {
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	MaxEndpoints        int64                  `protobuf:"varint,1,opt,name=max_endpoints,json=maxEndpoints,proto3" json:"max_endpoints,omitempty"`
+	MonthlyEvents       int64                  `protobuf:"varint,2,opt,name=monthly_events,json=monthlyEvents,proto3" json:"monthly_events,omitempty"`
+	MaxRetryWindowHours int64                  `protobuf:"varint,3,opt,name=max_retry_window_hours,json=maxRetryWindowHours,proto3" json:"max_retry_window_hours,omitempty"`
+	AuditRetentionDays  int64                  `protobuf:"varint,4,opt,name=audit_retention_days,json=auditRetentionDays,proto3" json:"audit_retention_days,omitempty"`
+	ReplayEnabled       bool                   `protobuf:"varint,5,opt,name=replay_enabled,json=replayEnabled,proto3" json:"replay_enabled,omitempty"`
+	SmsAlerting         bool                   `protobuf:"varint,6,opt,name=sms_alerting,json=smsAlerting,proto3" json:"sms_alerting,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *PlanLimits) Reset() {
+	*x = PlanLimits{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlanLimits) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlanLimits) ProtoMessage() {}
+
+func (x *PlanLimits) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlanLimits.ProtoReflect.Descriptor instead.
+func (*PlanLimits) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *PlanLimits) GetMaxEndpoints() int64 {
+	if x != nil {
+		return x.MaxEndpoints
+	}
+	return 0
+}
+
+func (x *PlanLimits) GetMonthlyEvents() int64 {
+	if x != nil {
+		return x.MonthlyEvents
+	}
+	return 0
+}
+
+func (x *PlanLimits) GetMaxRetryWindowHours() int64 {
+	if x != nil {
+		return x.MaxRetryWindowHours
+	}
+	return 0
+}
+
+func (x *PlanLimits) GetAuditRetentionDays() int64 {
+	if x != nil {
+		return x.AuditRetentionDays
+	}
+	return 0
+}
+
+func (x *PlanLimits) GetReplayEnabled() bool {
+	if x != nil {
+		return x.ReplayEnabled
+	}
+	return false
+}
+
+func (x *PlanLimits) GetSmsAlerting() bool {
+	if x != nil {
+		return x.SmsAlerting
+	}
+	return false
+}
+
+// Plan is one catalog plan. features_json is the opaque JSONB object of the
+// plans table, so the catalog can grow without a contract change.
+type Plan struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"` // UUID
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	PriceToman    int64                  `protobuf:"varint,3,opt,name=price_toman,json=priceToman,proto3" json:"price_toman,omitempty"`         // integer Toman, never a float
+	BillingPeriod string                 `protobuf:"bytes,4,opt,name=billing_period,json=billingPeriod,proto3" json:"billing_period,omitempty"` // monthly | yearly
+	Limits        *PlanLimits            `protobuf:"bytes,5,opt,name=limits,proto3" json:"limits,omitempty"`
+	FeaturesJson  string                 `protobuf:"bytes,6,opt,name=features_json,json=featuresJson,proto3" json:"features_json,omitempty"` // JSON object
+	Active        bool                   `protobuf:"varint,7,opt,name=active,proto3" json:"active,omitempty"`
+	CreatedAt     string                 `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"` // RFC3339
+	UpdatedAt     string                 `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"` // RFC3339
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Plan) Reset() {
+	*x = Plan{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Plan) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Plan) ProtoMessage() {}
+
+func (x *Plan) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Plan.ProtoReflect.Descriptor instead.
+func (*Plan) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *Plan) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Plan) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Plan) GetPriceToman() int64 {
+	if x != nil {
+		return x.PriceToman
+	}
+	return 0
+}
+
+func (x *Plan) GetBillingPeriod() string {
+	if x != nil {
+		return x.BillingPeriod
+	}
+	return ""
+}
+
+func (x *Plan) GetLimits() *PlanLimits {
+	if x != nil {
+		return x.Limits
+	}
+	return nil
+}
+
+func (x *Plan) GetFeaturesJson() string {
+	if x != nil {
+		return x.FeaturesJson
+	}
+	return ""
+}
+
+func (x *Plan) GetActive() bool {
+	if x != nil {
+		return x.Active
+	}
+	return false
+}
+
+func (x *Plan) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
+func (x *Plan) GetUpdatedAt() string {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return ""
+}
+
+// Subscription is one tenant's billing state.
+type Subscription struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Id                 string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`                             // UUID
+	TenantId           string                 `protobuf:"bytes,2,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"` // UUID
+	PlanId             string                 `protobuf:"bytes,3,opt,name=plan_id,json=planId,proto3" json:"plan_id,omitempty"`       // UUID
+	Status             SubscriptionStatus     `protobuf:"varint,4,opt,name=status,proto3,enum=subscription.v1.SubscriptionStatus" json:"status,omitempty"`
+	CurrentPeriodStart string                 `protobuf:"bytes,5,opt,name=current_period_start,json=currentPeriodStart,proto3" json:"current_period_start,omitempty"` // RFC3339
+	CurrentPeriodEnd   string                 `protobuf:"bytes,6,opt,name=current_period_end,json=currentPeriodEnd,proto3" json:"current_period_end,omitempty"`       // RFC3339
+	CancelAtPeriodEnd  bool                   `protobuf:"varint,7,opt,name=cancel_at_period_end,json=cancelAtPeriodEnd,proto3" json:"cancel_at_period_end,omitempty"`
+	TrialEndsAt        string                 `protobuf:"bytes,8,opt,name=trial_ends_at,json=trialEndsAt,proto3" json:"trial_ends_at,omitempty"` // RFC3339; empty when not trialing
+	CreatedAt          string                 `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`         // RFC3339
+	UpdatedAt          string                 `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`        // RFC3339
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *Subscription) Reset() {
+	*x = Subscription{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Subscription) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Subscription) ProtoMessage() {}
+
+func (x *Subscription) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Subscription.ProtoReflect.Descriptor instead.
+func (*Subscription) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *Subscription) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Subscription) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *Subscription) GetPlanId() string {
+	if x != nil {
+		return x.PlanId
+	}
+	return ""
+}
+
+func (x *Subscription) GetStatus() SubscriptionStatus {
+	if x != nil {
+		return x.Status
+	}
+	return SubscriptionStatus_SUBSCRIPTION_STATUS_UNSPECIFIED
+}
+
+func (x *Subscription) GetCurrentPeriodStart() string {
+	if x != nil {
+		return x.CurrentPeriodStart
+	}
+	return ""
+}
+
+func (x *Subscription) GetCurrentPeriodEnd() string {
+	if x != nil {
+		return x.CurrentPeriodEnd
+	}
+	return ""
+}
+
+func (x *Subscription) GetCancelAtPeriodEnd() bool {
+	if x != nil {
+		return x.CancelAtPeriodEnd
+	}
+	return false
+}
+
+func (x *Subscription) GetTrialEndsAt() string {
+	if x != nil {
+		return x.TrialEndsAt
+	}
+	return ""
+}
+
+func (x *Subscription) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
+func (x *Subscription) GetUpdatedAt() string {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return ""
+}
+
 type StartTrialRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	TenantId       string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`                   // UUID
@@ -88,7 +400,7 @@ type StartTrialRequest struct {
 
 func (x *StartTrialRequest) Reset() {
 	*x = StartTrialRequest{}
-	mi := &file_subscription_v1_subscription_proto_msgTypes[0]
+	mi := &file_subscription_v1_subscription_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -100,7 +412,7 @@ func (x *StartTrialRequest) String() string {
 func (*StartTrialRequest) ProtoMessage() {}
 
 func (x *StartTrialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_subscription_v1_subscription_proto_msgTypes[0]
+	mi := &file_subscription_v1_subscription_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -113,7 +425,7 @@ func (x *StartTrialRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartTrialRequest.ProtoReflect.Descriptor instead.
 func (*StartTrialRequest) Descriptor() ([]byte, []int) {
-	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{0}
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *StartTrialRequest) GetTenantId() string {
@@ -142,7 +454,7 @@ type StartTrialResponse struct {
 
 func (x *StartTrialResponse) Reset() {
 	*x = StartTrialResponse{}
-	mi := &file_subscription_v1_subscription_proto_msgTypes[1]
+	mi := &file_subscription_v1_subscription_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -154,7 +466,7 @@ func (x *StartTrialResponse) String() string {
 func (*StartTrialResponse) ProtoMessage() {}
 
 func (x *StartTrialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_subscription_v1_subscription_proto_msgTypes[1]
+	mi := &file_subscription_v1_subscription_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -167,7 +479,7 @@ func (x *StartTrialResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartTrialResponse.ProtoReflect.Descriptor instead.
 func (*StartTrialResponse) Descriptor() ([]byte, []int) {
-	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{1}
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *StartTrialResponse) GetSubscriptionId() string {
@@ -207,7 +519,7 @@ type GetInternalStatusRequest struct {
 
 func (x *GetInternalStatusRequest) Reset() {
 	*x = GetInternalStatusRequest{}
-	mi := &file_subscription_v1_subscription_proto_msgTypes[2]
+	mi := &file_subscription_v1_subscription_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -219,7 +531,7 @@ func (x *GetInternalStatusRequest) String() string {
 func (*GetInternalStatusRequest) ProtoMessage() {}
 
 func (x *GetInternalStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_subscription_v1_subscription_proto_msgTypes[2]
+	mi := &file_subscription_v1_subscription_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -232,7 +544,7 @@ func (x *GetInternalStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInternalStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetInternalStatusRequest) Descriptor() ([]byte, []int) {
-	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{2}
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetInternalStatusRequest) GetTenantId() string {
@@ -246,7 +558,7 @@ type GetInternalStatusResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Active        bool                   `protobuf:"varint,1,opt,name=active,proto3" json:"active,omitempty"` // true for trialing and active
 	PlanId        string                 `protobuf:"bytes,2,opt,name=plan_id,json=planId,proto3" json:"plan_id,omitempty"`
-	Limits        map[string]int64       `protobuf:"bytes,3,rep,name=limits,proto3" json:"limits,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"` // plan limits, for example {"endpoints": 10}
+	Limits        map[string]int64       `protobuf:"bytes,3,rep,name=limits,proto3" json:"limits,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"` // numeric limits; booleans are 1/0
 	ExpiresUnix   int64                  `protobuf:"varint,4,opt,name=expires_unix,json=expiresUnix,proto3" json:"expires_unix,omitempty"`                                              // unix seconds; 0 means no expiry
 	Status        SubscriptionStatus     `protobuf:"varint,5,opt,name=status,proto3,enum=subscription.v1.SubscriptionStatus" json:"status,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -255,7 +567,7 @@ type GetInternalStatusResponse struct {
 
 func (x *GetInternalStatusResponse) Reset() {
 	*x = GetInternalStatusResponse{}
-	mi := &file_subscription_v1_subscription_proto_msgTypes[3]
+	mi := &file_subscription_v1_subscription_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -267,7 +579,7 @@ func (x *GetInternalStatusResponse) String() string {
 func (*GetInternalStatusResponse) ProtoMessage() {}
 
 func (x *GetInternalStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_subscription_v1_subscription_proto_msgTypes[3]
+	mi := &file_subscription_v1_subscription_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -280,7 +592,7 @@ func (x *GetInternalStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInternalStatusResponse.ProtoReflect.Descriptor instead.
 func (*GetInternalStatusResponse) Descriptor() ([]byte, []int) {
-	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{3}
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetInternalStatusResponse) GetActive() bool {
@@ -318,11 +630,974 @@ func (x *GetInternalStatusResponse) GetStatus() SubscriptionStatus {
 	return SubscriptionStatus_SUBSCRIPTION_STATUS_UNSPECIFIED
 }
 
+type GetPlansRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	IncludeInactive bool                   `protobuf:"varint,1,opt,name=include_inactive,json=includeInactive,proto3" json:"include_inactive,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *GetPlansRequest) Reset() {
+	*x = GetPlansRequest{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPlansRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPlansRequest) ProtoMessage() {}
+
+func (x *GetPlansRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPlansRequest.ProtoReflect.Descriptor instead.
+func (*GetPlansRequest) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *GetPlansRequest) GetIncludeInactive() bool {
+	if x != nil {
+		return x.IncludeInactive
+	}
+	return false
+}
+
+type GetPlansResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Plans         []*Plan                `protobuf:"bytes,1,rep,name=plans,proto3" json:"plans,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPlansResponse) Reset() {
+	*x = GetPlansResponse{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPlansResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPlansResponse) ProtoMessage() {}
+
+func (x *GetPlansResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPlansResponse.ProtoReflect.Descriptor instead.
+func (*GetPlansResponse) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *GetPlansResponse) GetPlans() []*Plan {
+	if x != nil {
+		return x.Plans
+	}
+	return nil
+}
+
+type GetPlanRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"` // UUID
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPlanRequest) Reset() {
+	*x = GetPlanRequest{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPlanRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPlanRequest) ProtoMessage() {}
+
+func (x *GetPlanRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPlanRequest.ProtoReflect.Descriptor instead.
+func (*GetPlanRequest) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *GetPlanRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type GetPlanResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Plan          *Plan                  `protobuf:"bytes,1,opt,name=plan,proto3" json:"plan,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPlanResponse) Reset() {
+	*x = GetPlanResponse{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPlanResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPlanResponse) ProtoMessage() {}
+
+func (x *GetPlanResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPlanResponse.ProtoReflect.Descriptor instead.
+func (*GetPlanResponse) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *GetPlanResponse) GetPlan() *Plan {
+	if x != nil {
+		return x.Plan
+	}
+	return nil
+}
+
+type CreatePlanRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	PriceToman    int64                  `protobuf:"varint,2,opt,name=price_toman,json=priceToman,proto3" json:"price_toman,omitempty"`
+	BillingPeriod string                 `protobuf:"bytes,3,opt,name=billing_period,json=billingPeriod,proto3" json:"billing_period,omitempty"`
+	Limits        *PlanLimits            `protobuf:"bytes,4,opt,name=limits,proto3" json:"limits,omitempty"`
+	FeaturesJson  string                 `protobuf:"bytes,5,opt,name=features_json,json=featuresJson,proto3" json:"features_json,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreatePlanRequest) Reset() {
+	*x = CreatePlanRequest{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreatePlanRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreatePlanRequest) ProtoMessage() {}
+
+func (x *CreatePlanRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreatePlanRequest.ProtoReflect.Descriptor instead.
+func (*CreatePlanRequest) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *CreatePlanRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CreatePlanRequest) GetPriceToman() int64 {
+	if x != nil {
+		return x.PriceToman
+	}
+	return 0
+}
+
+func (x *CreatePlanRequest) GetBillingPeriod() string {
+	if x != nil {
+		return x.BillingPeriod
+	}
+	return ""
+}
+
+func (x *CreatePlanRequest) GetLimits() *PlanLimits {
+	if x != nil {
+		return x.Limits
+	}
+	return nil
+}
+
+func (x *CreatePlanRequest) GetFeaturesJson() string {
+	if x != nil {
+		return x.FeaturesJson
+	}
+	return ""
+}
+
+type CreatePlanResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Plan          *Plan                  `protobuf:"bytes,1,opt,name=plan,proto3" json:"plan,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreatePlanResponse) Reset() {
+	*x = CreatePlanResponse{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreatePlanResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreatePlanResponse) ProtoMessage() {}
+
+func (x *CreatePlanResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreatePlanResponse.ProtoReflect.Descriptor instead.
+func (*CreatePlanResponse) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *CreatePlanResponse) GetPlan() *Plan {
+	if x != nil {
+		return x.Plan
+	}
+	return nil
+}
+
+type UpdatePlanRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"` // UUID
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	PriceToman    int64                  `protobuf:"varint,3,opt,name=price_toman,json=priceToman,proto3" json:"price_toman,omitempty"`
+	BillingPeriod string                 `protobuf:"bytes,4,opt,name=billing_period,json=billingPeriod,proto3" json:"billing_period,omitempty"`
+	Limits        *PlanLimits            `protobuf:"bytes,5,opt,name=limits,proto3" json:"limits,omitempty"`
+	FeaturesJson  string                 `protobuf:"bytes,6,opt,name=features_json,json=featuresJson,proto3" json:"features_json,omitempty"`
+	Active        bool                   `protobuf:"varint,7,opt,name=active,proto3" json:"active,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdatePlanRequest) Reset() {
+	*x = UpdatePlanRequest{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePlanRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePlanRequest) ProtoMessage() {}
+
+func (x *UpdatePlanRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdatePlanRequest.ProtoReflect.Descriptor instead.
+func (*UpdatePlanRequest) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *UpdatePlanRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *UpdatePlanRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *UpdatePlanRequest) GetPriceToman() int64 {
+	if x != nil {
+		return x.PriceToman
+	}
+	return 0
+}
+
+func (x *UpdatePlanRequest) GetBillingPeriod() string {
+	if x != nil {
+		return x.BillingPeriod
+	}
+	return ""
+}
+
+func (x *UpdatePlanRequest) GetLimits() *PlanLimits {
+	if x != nil {
+		return x.Limits
+	}
+	return nil
+}
+
+func (x *UpdatePlanRequest) GetFeaturesJson() string {
+	if x != nil {
+		return x.FeaturesJson
+	}
+	return ""
+}
+
+func (x *UpdatePlanRequest) GetActive() bool {
+	if x != nil {
+		return x.Active
+	}
+	return false
+}
+
+type UpdatePlanResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Plan          *Plan                  `protobuf:"bytes,1,opt,name=plan,proto3" json:"plan,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdatePlanResponse) Reset() {
+	*x = UpdatePlanResponse{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePlanResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePlanResponse) ProtoMessage() {}
+
+func (x *UpdatePlanResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdatePlanResponse.ProtoReflect.Descriptor instead.
+func (*UpdatePlanResponse) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *UpdatePlanResponse) GetPlan() *Plan {
+	if x != nil {
+		return x.Plan
+	}
+	return nil
+}
+
+type DeactivatePlanRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"` // UUID
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeactivatePlanRequest) Reset() {
+	*x = DeactivatePlanRequest{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeactivatePlanRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeactivatePlanRequest) ProtoMessage() {}
+
+func (x *DeactivatePlanRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeactivatePlanRequest.ProtoReflect.Descriptor instead.
+func (*DeactivatePlanRequest) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *DeactivatePlanRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type DeactivatePlanResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Plan          *Plan                  `protobuf:"bytes,1,opt,name=plan,proto3" json:"plan,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeactivatePlanResponse) Reset() {
+	*x = DeactivatePlanResponse{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeactivatePlanResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeactivatePlanResponse) ProtoMessage() {}
+
+func (x *DeactivatePlanResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeactivatePlanResponse.ProtoReflect.Descriptor instead.
+func (*DeactivatePlanResponse) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *DeactivatePlanResponse) GetPlan() *Plan {
+	if x != nil {
+		return x.Plan
+	}
+	return nil
+}
+
+type GetSubscriptionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"` // UUID
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSubscriptionRequest) Reset() {
+	*x = GetSubscriptionRequest{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSubscriptionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSubscriptionRequest) ProtoMessage() {}
+
+func (x *GetSubscriptionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSubscriptionRequest.ProtoReflect.Descriptor instead.
+func (*GetSubscriptionRequest) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *GetSubscriptionRequest) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+type GetSubscriptionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Subscription  *Subscription          `protobuf:"bytes,1,opt,name=subscription,proto3" json:"subscription,omitempty"`
+	Plan          *Plan                  `protobuf:"bytes,2,opt,name=plan,proto3" json:"plan,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSubscriptionResponse) Reset() {
+	*x = GetSubscriptionResponse{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSubscriptionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSubscriptionResponse) ProtoMessage() {}
+
+func (x *GetSubscriptionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSubscriptionResponse.ProtoReflect.Descriptor instead.
+func (*GetSubscriptionResponse) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *GetSubscriptionResponse) GetSubscription() *Subscription {
+	if x != nil {
+		return x.Subscription
+	}
+	return nil
+}
+
+func (x *GetSubscriptionResponse) GetPlan() *Plan {
+	if x != nil {
+		return x.Plan
+	}
+	return nil
+}
+
+type ChangePlanRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"` // UUID
+	PlanId        string                 `protobuf:"bytes,2,opt,name=plan_id,json=planId,proto3" json:"plan_id,omitempty"`       // UUID
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangePlanRequest) Reset() {
+	*x = ChangePlanRequest{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangePlanRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangePlanRequest) ProtoMessage() {}
+
+func (x *ChangePlanRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangePlanRequest.ProtoReflect.Descriptor instead.
+func (*ChangePlanRequest) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ChangePlanRequest) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *ChangePlanRequest) GetPlanId() string {
+	if x != nil {
+		return x.PlanId
+	}
+	return ""
+}
+
+type ChangePlanResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Subscription  *Subscription          `protobuf:"bytes,1,opt,name=subscription,proto3" json:"subscription,omitempty"`
+	Plan          *Plan                  `protobuf:"bytes,2,opt,name=plan,proto3" json:"plan,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangePlanResponse) Reset() {
+	*x = ChangePlanResponse{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangePlanResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangePlanResponse) ProtoMessage() {}
+
+func (x *ChangePlanResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangePlanResponse.ProtoReflect.Descriptor instead.
+func (*ChangePlanResponse) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *ChangePlanResponse) GetSubscription() *Subscription {
+	if x != nil {
+		return x.Subscription
+	}
+	return nil
+}
+
+func (x *ChangePlanResponse) GetPlan() *Plan {
+	if x != nil {
+		return x.Plan
+	}
+	return nil
+}
+
+type CancelSubscriptionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"` // UUID
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelSubscriptionRequest) Reset() {
+	*x = CancelSubscriptionRequest{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelSubscriptionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelSubscriptionRequest) ProtoMessage() {}
+
+func (x *CancelSubscriptionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelSubscriptionRequest.ProtoReflect.Descriptor instead.
+func (*CancelSubscriptionRequest) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *CancelSubscriptionRequest) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+type CancelSubscriptionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Subscription  *Subscription          `protobuf:"bytes,1,opt,name=subscription,proto3" json:"subscription,omitempty"`
+	Plan          *Plan                  `protobuf:"bytes,2,opt,name=plan,proto3" json:"plan,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelSubscriptionResponse) Reset() {
+	*x = CancelSubscriptionResponse{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelSubscriptionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelSubscriptionResponse) ProtoMessage() {}
+
+func (x *CancelSubscriptionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelSubscriptionResponse.ProtoReflect.Descriptor instead.
+func (*CancelSubscriptionResponse) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *CancelSubscriptionResponse) GetSubscription() *Subscription {
+	if x != nil {
+		return x.Subscription
+	}
+	return nil
+}
+
+func (x *CancelSubscriptionResponse) GetPlan() *Plan {
+	if x != nil {
+		return x.Plan
+	}
+	return nil
+}
+
+type UpdateSubscriptionStatusRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	SubscriptionId string                 `protobuf:"bytes,1,opt,name=subscription_id,json=subscriptionId,proto3" json:"subscription_id,omitempty"` // UUID
+	Status         SubscriptionStatus     `protobuf:"varint,2,opt,name=status,proto3,enum=subscription.v1.SubscriptionStatus" json:"status,omitempty"`
+	Reason         string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"` // payment reference, for audit
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *UpdateSubscriptionStatusRequest) Reset() {
+	*x = UpdateSubscriptionStatusRequest{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateSubscriptionStatusRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateSubscriptionStatusRequest) ProtoMessage() {}
+
+func (x *UpdateSubscriptionStatusRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateSubscriptionStatusRequest.ProtoReflect.Descriptor instead.
+func (*UpdateSubscriptionStatusRequest) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *UpdateSubscriptionStatusRequest) GetSubscriptionId() string {
+	if x != nil {
+		return x.SubscriptionId
+	}
+	return ""
+}
+
+func (x *UpdateSubscriptionStatusRequest) GetStatus() SubscriptionStatus {
+	if x != nil {
+		return x.Status
+	}
+	return SubscriptionStatus_SUBSCRIPTION_STATUS_UNSPECIFIED
+}
+
+func (x *UpdateSubscriptionStatusRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+type UpdateSubscriptionStatusResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Subscription  *Subscription          `protobuf:"bytes,1,opt,name=subscription,proto3" json:"subscription,omitempty"`
+	Plan          *Plan                  `protobuf:"bytes,2,opt,name=plan,proto3" json:"plan,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateSubscriptionStatusResponse) Reset() {
+	*x = UpdateSubscriptionStatusResponse{}
+	mi := &file_subscription_v1_subscription_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateSubscriptionStatusResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateSubscriptionStatusResponse) ProtoMessage() {}
+
+func (x *UpdateSubscriptionStatusResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_subscription_v1_subscription_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateSubscriptionStatusResponse.ProtoReflect.Descriptor instead.
+func (*UpdateSubscriptionStatusResponse) Descriptor() ([]byte, []int) {
+	return file_subscription_v1_subscription_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *UpdateSubscriptionStatusResponse) GetSubscription() *Subscription {
+	if x != nil {
+		return x.Subscription
+	}
+	return nil
+}
+
+func (x *UpdateSubscriptionStatusResponse) GetPlan() *Plan {
+	if x != nil {
+		return x.Plan
+	}
+	return nil
+}
+
 var File_subscription_v1_subscription_proto protoreflect.FileDescriptor
 
 const file_subscription_v1_subscription_proto_rawDesc = "" +
 	"\n" +
-	"\"subscription/v1/subscription.proto\x12\x0fsubscription.v1\"Y\n" +
+	"\"subscription/v1/subscription.proto\x12\x0fsubscription.v1\"\x89\x02\n" +
+	"\n" +
+	"PlanLimits\x12#\n" +
+	"\rmax_endpoints\x18\x01 \x01(\x03R\fmaxEndpoints\x12%\n" +
+	"\x0emonthly_events\x18\x02 \x01(\x03R\rmonthlyEvents\x123\n" +
+	"\x16max_retry_window_hours\x18\x03 \x01(\x03R\x13maxRetryWindowHours\x120\n" +
+	"\x14audit_retention_days\x18\x04 \x01(\x03R\x12auditRetentionDays\x12%\n" +
+	"\x0ereplay_enabled\x18\x05 \x01(\bR\rreplayEnabled\x12!\n" +
+	"\fsms_alerting\x18\x06 \x01(\bR\vsmsAlerting\"\xa2\x02\n" +
+	"\x04Plan\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1f\n" +
+	"\vprice_toman\x18\x03 \x01(\x03R\n" +
+	"priceToman\x12%\n" +
+	"\x0ebilling_period\x18\x04 \x01(\tR\rbillingPeriod\x123\n" +
+	"\x06limits\x18\x05 \x01(\v2\x1b.subscription.v1.PlanLimitsR\x06limits\x12#\n" +
+	"\rfeatures_json\x18\x06 \x01(\tR\ffeaturesJson\x12\x16\n" +
+	"\x06active\x18\a \x01(\bR\x06active\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\b \x01(\tR\tcreatedAt\x12\x1d\n" +
+	"\n" +
+	"updated_at\x18\t \x01(\tR\tupdatedAt\"\x84\x03\n" +
+	"\fSubscription\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
+	"\ttenant_id\x18\x02 \x01(\tR\btenantId\x12\x17\n" +
+	"\aplan_id\x18\x03 \x01(\tR\x06planId\x12;\n" +
+	"\x06status\x18\x04 \x01(\x0e2#.subscription.v1.SubscriptionStatusR\x06status\x120\n" +
+	"\x14current_period_start\x18\x05 \x01(\tR\x12currentPeriodStart\x12,\n" +
+	"\x12current_period_end\x18\x06 \x01(\tR\x10currentPeriodEnd\x12/\n" +
+	"\x14cancel_at_period_end\x18\a \x01(\bR\x11cancelAtPeriodEnd\x12\"\n" +
+	"\rtrial_ends_at\x18\b \x01(\tR\vtrialEndsAt\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\t \x01(\tR\tcreatedAt\x12\x1d\n" +
+	"\n" +
+	"updated_at\x18\n" +
+	" \x01(\tR\tupdatedAt\"Y\n" +
 	"\x11StartTrialRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12'\n" +
 	"\x0fidempotency_key\x18\x02 \x01(\tR\x0eidempotencyKey\"\xba\x01\n" +
@@ -341,17 +1616,84 @@ const file_subscription_v1_subscription_proto_rawDesc = "" +
 	"\x06status\x18\x05 \x01(\x0e2#.subscription.v1.SubscriptionStatusR\x06status\x1a9\n" +
 	"\vLimitsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\x03R\x05value:\x028\x01*\xbf\x01\n" +
+	"\x05value\x18\x02 \x01(\x03R\x05value:\x028\x01\"<\n" +
+	"\x0fGetPlansRequest\x12)\n" +
+	"\x10include_inactive\x18\x01 \x01(\bR\x0fincludeInactive\"?\n" +
+	"\x10GetPlansResponse\x12+\n" +
+	"\x05plans\x18\x01 \x03(\v2\x15.subscription.v1.PlanR\x05plans\" \n" +
+	"\x0eGetPlanRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"<\n" +
+	"\x0fGetPlanResponse\x12)\n" +
+	"\x04plan\x18\x01 \x01(\v2\x15.subscription.v1.PlanR\x04plan\"\xc9\x01\n" +
+	"\x11CreatePlanRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1f\n" +
+	"\vprice_toman\x18\x02 \x01(\x03R\n" +
+	"priceToman\x12%\n" +
+	"\x0ebilling_period\x18\x03 \x01(\tR\rbillingPeriod\x123\n" +
+	"\x06limits\x18\x04 \x01(\v2\x1b.subscription.v1.PlanLimitsR\x06limits\x12#\n" +
+	"\rfeatures_json\x18\x05 \x01(\tR\ffeaturesJson\"?\n" +
+	"\x12CreatePlanResponse\x12)\n" +
+	"\x04plan\x18\x01 \x01(\v2\x15.subscription.v1.PlanR\x04plan\"\xf1\x01\n" +
+	"\x11UpdatePlanRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1f\n" +
+	"\vprice_toman\x18\x03 \x01(\x03R\n" +
+	"priceToman\x12%\n" +
+	"\x0ebilling_period\x18\x04 \x01(\tR\rbillingPeriod\x123\n" +
+	"\x06limits\x18\x05 \x01(\v2\x1b.subscription.v1.PlanLimitsR\x06limits\x12#\n" +
+	"\rfeatures_json\x18\x06 \x01(\tR\ffeaturesJson\x12\x16\n" +
+	"\x06active\x18\a \x01(\bR\x06active\"?\n" +
+	"\x12UpdatePlanResponse\x12)\n" +
+	"\x04plan\x18\x01 \x01(\v2\x15.subscription.v1.PlanR\x04plan\"'\n" +
+	"\x15DeactivatePlanRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"C\n" +
+	"\x16DeactivatePlanResponse\x12)\n" +
+	"\x04plan\x18\x01 \x01(\v2\x15.subscription.v1.PlanR\x04plan\"5\n" +
+	"\x16GetSubscriptionRequest\x12\x1b\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\"\x87\x01\n" +
+	"\x17GetSubscriptionResponse\x12A\n" +
+	"\fsubscription\x18\x01 \x01(\v2\x1d.subscription.v1.SubscriptionR\fsubscription\x12)\n" +
+	"\x04plan\x18\x02 \x01(\v2\x15.subscription.v1.PlanR\x04plan\"I\n" +
+	"\x11ChangePlanRequest\x12\x1b\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x17\n" +
+	"\aplan_id\x18\x02 \x01(\tR\x06planId\"\x82\x01\n" +
+	"\x12ChangePlanResponse\x12A\n" +
+	"\fsubscription\x18\x01 \x01(\v2\x1d.subscription.v1.SubscriptionR\fsubscription\x12)\n" +
+	"\x04plan\x18\x02 \x01(\v2\x15.subscription.v1.PlanR\x04plan\"8\n" +
+	"\x19CancelSubscriptionRequest\x12\x1b\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\"\x8a\x01\n" +
+	"\x1aCancelSubscriptionResponse\x12A\n" +
+	"\fsubscription\x18\x01 \x01(\v2\x1d.subscription.v1.SubscriptionR\fsubscription\x12)\n" +
+	"\x04plan\x18\x02 \x01(\v2\x15.subscription.v1.PlanR\x04plan\"\x9f\x01\n" +
+	"\x1fUpdateSubscriptionStatusRequest\x12'\n" +
+	"\x0fsubscription_id\x18\x01 \x01(\tR\x0esubscriptionId\x12;\n" +
+	"\x06status\x18\x02 \x01(\x0e2#.subscription.v1.SubscriptionStatusR\x06status\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"\x90\x01\n" +
+	" UpdateSubscriptionStatusResponse\x12A\n" +
+	"\fsubscription\x18\x01 \x01(\v2\x1d.subscription.v1.SubscriptionR\fsubscription\x12)\n" +
+	"\x04plan\x18\x02 \x01(\v2\x15.subscription.v1.PlanR\x04plan*\xbf\x01\n" +
 	"\x12SubscriptionStatus\x12#\n" +
 	"\x1fSUBSCRIPTION_STATUS_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cSUBSCRIPTION_STATUS_TRIALING\x10\x01\x12\x1e\n" +
 	"\x1aSUBSCRIPTION_STATUS_ACTIVE\x10\x02\x12 \n" +
 	"\x1cSUBSCRIPTION_STATUS_PAST_DUE\x10\x03\x12 \n" +
-	"\x1cSUBSCRIPTION_STATUS_CANCELED\x10\x042\xd8\x01\n" +
+	"\x1cSUBSCRIPTION_STATUS_CANCELED\x10\x042\xb5\b\n" +
 	"\x13SubscriptionService\x12U\n" +
 	"\n" +
 	"StartTrial\x12\".subscription.v1.StartTrialRequest\x1a#.subscription.v1.StartTrialResponse\x12j\n" +
-	"\x11GetInternalStatus\x12).subscription.v1.GetInternalStatusRequest\x1a*.subscription.v1.GetInternalStatusResponseB\xd6\x01\n" +
+	"\x11GetInternalStatus\x12).subscription.v1.GetInternalStatusRequest\x1a*.subscription.v1.GetInternalStatusResponse\x12O\n" +
+	"\bGetPlans\x12 .subscription.v1.GetPlansRequest\x1a!.subscription.v1.GetPlansResponse\x12L\n" +
+	"\aGetPlan\x12\x1f.subscription.v1.GetPlanRequest\x1a .subscription.v1.GetPlanResponse\x12U\n" +
+	"\n" +
+	"CreatePlan\x12\".subscription.v1.CreatePlanRequest\x1a#.subscription.v1.CreatePlanResponse\x12U\n" +
+	"\n" +
+	"UpdatePlan\x12\".subscription.v1.UpdatePlanRequest\x1a#.subscription.v1.UpdatePlanResponse\x12a\n" +
+	"\x0eDeactivatePlan\x12&.subscription.v1.DeactivatePlanRequest\x1a'.subscription.v1.DeactivatePlanResponse\x12d\n" +
+	"\x0fGetSubscription\x12'.subscription.v1.GetSubscriptionRequest\x1a(.subscription.v1.GetSubscriptionResponse\x12U\n" +
+	"\n" +
+	"ChangePlan\x12\".subscription.v1.ChangePlanRequest\x1a#.subscription.v1.ChangePlanResponse\x12m\n" +
+	"\x12CancelSubscription\x12*.subscription.v1.CancelSubscriptionRequest\x1a+.subscription.v1.CancelSubscriptionResponse\x12\x7f\n" +
+	"\x18UpdateSubscriptionStatus\x120.subscription.v1.UpdateSubscriptionStatusRequest\x1a1.subscription.v1.UpdateSubscriptionStatusResponseB\xd6\x01\n" +
 	"\x13com.subscription.v1B\x11SubscriptionProtoP\x01ZOgithub.com/tahmasbi-dev/hookchi-contracts/gen/go/subscription/v1;subscriptionv1\xa2\x02\x03SXX\xaa\x02\x0fSubscription.V1\xca\x02\x0fSubscription\\V1\xe2\x02\x1bSubscription\\V1\\GPBMetadata\xea\x02\x10Subscription::V1b\x06proto3"
 
 var (
@@ -367,28 +1709,85 @@ func file_subscription_v1_subscription_proto_rawDescGZIP() []byte {
 }
 
 var file_subscription_v1_subscription_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_subscription_v1_subscription_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_subscription_v1_subscription_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_subscription_v1_subscription_proto_goTypes = []any{
-	(SubscriptionStatus)(0),           // 0: subscription.v1.SubscriptionStatus
-	(*StartTrialRequest)(nil),         // 1: subscription.v1.StartTrialRequest
-	(*StartTrialResponse)(nil),        // 2: subscription.v1.StartTrialResponse
-	(*GetInternalStatusRequest)(nil),  // 3: subscription.v1.GetInternalStatusRequest
-	(*GetInternalStatusResponse)(nil), // 4: subscription.v1.GetInternalStatusResponse
-	nil,                               // 5: subscription.v1.GetInternalStatusResponse.LimitsEntry
+	(SubscriptionStatus)(0),                  // 0: subscription.v1.SubscriptionStatus
+	(*PlanLimits)(nil),                       // 1: subscription.v1.PlanLimits
+	(*Plan)(nil),                             // 2: subscription.v1.Plan
+	(*Subscription)(nil),                     // 3: subscription.v1.Subscription
+	(*StartTrialRequest)(nil),                // 4: subscription.v1.StartTrialRequest
+	(*StartTrialResponse)(nil),               // 5: subscription.v1.StartTrialResponse
+	(*GetInternalStatusRequest)(nil),         // 6: subscription.v1.GetInternalStatusRequest
+	(*GetInternalStatusResponse)(nil),        // 7: subscription.v1.GetInternalStatusResponse
+	(*GetPlansRequest)(nil),                  // 8: subscription.v1.GetPlansRequest
+	(*GetPlansResponse)(nil),                 // 9: subscription.v1.GetPlansResponse
+	(*GetPlanRequest)(nil),                   // 10: subscription.v1.GetPlanRequest
+	(*GetPlanResponse)(nil),                  // 11: subscription.v1.GetPlanResponse
+	(*CreatePlanRequest)(nil),                // 12: subscription.v1.CreatePlanRequest
+	(*CreatePlanResponse)(nil),               // 13: subscription.v1.CreatePlanResponse
+	(*UpdatePlanRequest)(nil),                // 14: subscription.v1.UpdatePlanRequest
+	(*UpdatePlanResponse)(nil),               // 15: subscription.v1.UpdatePlanResponse
+	(*DeactivatePlanRequest)(nil),            // 16: subscription.v1.DeactivatePlanRequest
+	(*DeactivatePlanResponse)(nil),           // 17: subscription.v1.DeactivatePlanResponse
+	(*GetSubscriptionRequest)(nil),           // 18: subscription.v1.GetSubscriptionRequest
+	(*GetSubscriptionResponse)(nil),          // 19: subscription.v1.GetSubscriptionResponse
+	(*ChangePlanRequest)(nil),                // 20: subscription.v1.ChangePlanRequest
+	(*ChangePlanResponse)(nil),               // 21: subscription.v1.ChangePlanResponse
+	(*CancelSubscriptionRequest)(nil),        // 22: subscription.v1.CancelSubscriptionRequest
+	(*CancelSubscriptionResponse)(nil),       // 23: subscription.v1.CancelSubscriptionResponse
+	(*UpdateSubscriptionStatusRequest)(nil),  // 24: subscription.v1.UpdateSubscriptionStatusRequest
+	(*UpdateSubscriptionStatusResponse)(nil), // 25: subscription.v1.UpdateSubscriptionStatusResponse
+	nil,                                      // 26: subscription.v1.GetInternalStatusResponse.LimitsEntry
 }
 var file_subscription_v1_subscription_proto_depIdxs = []int32{
-	0, // 0: subscription.v1.StartTrialResponse.status:type_name -> subscription.v1.SubscriptionStatus
-	5, // 1: subscription.v1.GetInternalStatusResponse.limits:type_name -> subscription.v1.GetInternalStatusResponse.LimitsEntry
-	0, // 2: subscription.v1.GetInternalStatusResponse.status:type_name -> subscription.v1.SubscriptionStatus
-	1, // 3: subscription.v1.SubscriptionService.StartTrial:input_type -> subscription.v1.StartTrialRequest
-	3, // 4: subscription.v1.SubscriptionService.GetInternalStatus:input_type -> subscription.v1.GetInternalStatusRequest
-	2, // 5: subscription.v1.SubscriptionService.StartTrial:output_type -> subscription.v1.StartTrialResponse
-	4, // 6: subscription.v1.SubscriptionService.GetInternalStatus:output_type -> subscription.v1.GetInternalStatusResponse
-	5, // [5:7] is the sub-list for method output_type
-	3, // [3:5] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	1,  // 0: subscription.v1.Plan.limits:type_name -> subscription.v1.PlanLimits
+	0,  // 1: subscription.v1.Subscription.status:type_name -> subscription.v1.SubscriptionStatus
+	0,  // 2: subscription.v1.StartTrialResponse.status:type_name -> subscription.v1.SubscriptionStatus
+	26, // 3: subscription.v1.GetInternalStatusResponse.limits:type_name -> subscription.v1.GetInternalStatusResponse.LimitsEntry
+	0,  // 4: subscription.v1.GetInternalStatusResponse.status:type_name -> subscription.v1.SubscriptionStatus
+	2,  // 5: subscription.v1.GetPlansResponse.plans:type_name -> subscription.v1.Plan
+	2,  // 6: subscription.v1.GetPlanResponse.plan:type_name -> subscription.v1.Plan
+	1,  // 7: subscription.v1.CreatePlanRequest.limits:type_name -> subscription.v1.PlanLimits
+	2,  // 8: subscription.v1.CreatePlanResponse.plan:type_name -> subscription.v1.Plan
+	1,  // 9: subscription.v1.UpdatePlanRequest.limits:type_name -> subscription.v1.PlanLimits
+	2,  // 10: subscription.v1.UpdatePlanResponse.plan:type_name -> subscription.v1.Plan
+	2,  // 11: subscription.v1.DeactivatePlanResponse.plan:type_name -> subscription.v1.Plan
+	3,  // 12: subscription.v1.GetSubscriptionResponse.subscription:type_name -> subscription.v1.Subscription
+	2,  // 13: subscription.v1.GetSubscriptionResponse.plan:type_name -> subscription.v1.Plan
+	3,  // 14: subscription.v1.ChangePlanResponse.subscription:type_name -> subscription.v1.Subscription
+	2,  // 15: subscription.v1.ChangePlanResponse.plan:type_name -> subscription.v1.Plan
+	3,  // 16: subscription.v1.CancelSubscriptionResponse.subscription:type_name -> subscription.v1.Subscription
+	2,  // 17: subscription.v1.CancelSubscriptionResponse.plan:type_name -> subscription.v1.Plan
+	0,  // 18: subscription.v1.UpdateSubscriptionStatusRequest.status:type_name -> subscription.v1.SubscriptionStatus
+	3,  // 19: subscription.v1.UpdateSubscriptionStatusResponse.subscription:type_name -> subscription.v1.Subscription
+	2,  // 20: subscription.v1.UpdateSubscriptionStatusResponse.plan:type_name -> subscription.v1.Plan
+	4,  // 21: subscription.v1.SubscriptionService.StartTrial:input_type -> subscription.v1.StartTrialRequest
+	6,  // 22: subscription.v1.SubscriptionService.GetInternalStatus:input_type -> subscription.v1.GetInternalStatusRequest
+	8,  // 23: subscription.v1.SubscriptionService.GetPlans:input_type -> subscription.v1.GetPlansRequest
+	10, // 24: subscription.v1.SubscriptionService.GetPlan:input_type -> subscription.v1.GetPlanRequest
+	12, // 25: subscription.v1.SubscriptionService.CreatePlan:input_type -> subscription.v1.CreatePlanRequest
+	14, // 26: subscription.v1.SubscriptionService.UpdatePlan:input_type -> subscription.v1.UpdatePlanRequest
+	16, // 27: subscription.v1.SubscriptionService.DeactivatePlan:input_type -> subscription.v1.DeactivatePlanRequest
+	18, // 28: subscription.v1.SubscriptionService.GetSubscription:input_type -> subscription.v1.GetSubscriptionRequest
+	20, // 29: subscription.v1.SubscriptionService.ChangePlan:input_type -> subscription.v1.ChangePlanRequest
+	22, // 30: subscription.v1.SubscriptionService.CancelSubscription:input_type -> subscription.v1.CancelSubscriptionRequest
+	24, // 31: subscription.v1.SubscriptionService.UpdateSubscriptionStatus:input_type -> subscription.v1.UpdateSubscriptionStatusRequest
+	5,  // 32: subscription.v1.SubscriptionService.StartTrial:output_type -> subscription.v1.StartTrialResponse
+	7,  // 33: subscription.v1.SubscriptionService.GetInternalStatus:output_type -> subscription.v1.GetInternalStatusResponse
+	9,  // 34: subscription.v1.SubscriptionService.GetPlans:output_type -> subscription.v1.GetPlansResponse
+	11, // 35: subscription.v1.SubscriptionService.GetPlan:output_type -> subscription.v1.GetPlanResponse
+	13, // 36: subscription.v1.SubscriptionService.CreatePlan:output_type -> subscription.v1.CreatePlanResponse
+	15, // 37: subscription.v1.SubscriptionService.UpdatePlan:output_type -> subscription.v1.UpdatePlanResponse
+	17, // 38: subscription.v1.SubscriptionService.DeactivatePlan:output_type -> subscription.v1.DeactivatePlanResponse
+	19, // 39: subscription.v1.SubscriptionService.GetSubscription:output_type -> subscription.v1.GetSubscriptionResponse
+	21, // 40: subscription.v1.SubscriptionService.ChangePlan:output_type -> subscription.v1.ChangePlanResponse
+	23, // 41: subscription.v1.SubscriptionService.CancelSubscription:output_type -> subscription.v1.CancelSubscriptionResponse
+	25, // 42: subscription.v1.SubscriptionService.UpdateSubscriptionStatus:output_type -> subscription.v1.UpdateSubscriptionStatusResponse
+	32, // [32:43] is the sub-list for method output_type
+	21, // [21:32] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_subscription_v1_subscription_proto_init() }
@@ -402,7 +1801,7 @@ func file_subscription_v1_subscription_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_subscription_v1_subscription_proto_rawDesc), len(file_subscription_v1_subscription_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   5,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
